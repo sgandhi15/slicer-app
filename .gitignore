@@ -14,3 +14,9 @@
 .cxx
 local.properties
 core.*
+.kotlin/
+/.idea/deploymentTargetSelector.xml
+# Signing material never belongs in the repo
+*.jks
+*.keystore
+keystore.properties
