@@ -70,3 +70,7 @@ The debug APK is written to `app/build/outputs/apk/debug/`.
 `./gradlew assembleRelease` builds an unsigned release APK. To sign it, create a properties file with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Then point to it with `slicer.signing.properties=/path/to/file` in `~/.gradle/gradle.properties`, or with the `SLICER_SIGNING_PROPERTIES` environment variable.
 
 How the app works inside: [docs/ENGINEERING.md](docs/ENGINEERING.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE). Slicer uses [MozJPEG](https://github.com/mozilla/mozjpeg), which has its own licenses.
