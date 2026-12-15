@@ -1,8 +1,22 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
+
+// Release signing is optional. Point the Gradle property `slicer.signing.properties`
+// (for example in ~/.gradle/gradle.properties) or the SLICER_SIGNING_PROPERTIES
+// environment variable at a file with storeFile, storePassword, keyAlias and keyPassword.
+// Without it, assembleRelease still builds an unsigned APK.
+val releaseSigning: Properties? = (
+    providers.gradleProperty("slicer.signing.properties").orNull
+        ?: providers.environmentVariable("SLICER_SIGNING_PROPERTIES").orNull
+    )
+    ?.let { file(it) }
+    ?.takeIf { it.isFile }
+    ?.let { source -> Properties().apply { source.inputStream().use(::load) } }
 
 android {
     namespace = "com.example.slicer"
@@ -29,8 +43,22 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (releaseSigning != null) {
+            create("release") {
+                storeFile = file(releaseSigning.getProperty("storeFile"))
+                storePassword = releaseSigning.getProperty("storePassword")
+                keyAlias = releaseSigning.getProperty("keyAlias")
+                keyPassword = releaseSigning.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (releaseSigning != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             optimization {
                 enable = true
             }
